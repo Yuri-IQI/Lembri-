@@ -65,7 +65,7 @@ export const useAgenda = () => {
   const visivel = (grupo: GrupoAgenda) => !(ocultos.includes(grupo.chave) && todoFeito(grupo));
 
   const aSeguir = agruparPorDia(
-    futuras.filter((o) => ateAmanha(o, agora)),
+    futuras.filter((o) => ateAmanha(o, agora) && o.chave !== proxima?.chave),
     agora
   )
     .map((dia) => ({ ...dia, data: dia.data.filter(visivel) }))
@@ -74,7 +74,9 @@ export const useAgenda = () => {
   const secoes: SecaoAgenda[] = [
     {
       chave: 'proximas',
-      vazio: 'Nenhum alerta programado para hoje e amanhã.',
+      vazio: proxima
+        ? 'Nenhum outro alerta para hoje e amanhã.'
+        : 'Nenhum alerta programado para hoje e amanhã.',
       dias: aSeguir,
     },
     {

@@ -1,4 +1,5 @@
 import { SymbolView } from 'expo-symbols';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ChipOcorrencia, type EstadoHorario } from '@/components/etiquetas/chip-ocorrencia';
@@ -16,6 +17,8 @@ import type { TipoLembrete } from '@/types/tipo-lembrete';
 import { resumoDoLembrete } from '@/utils/lembrete/detalhes-lembrete';
 import { descreverAgenda, horariosDoLembrete, rotuloFeito } from '@/utils/lembrete/lembrete';
 
+const AVISO_JANELA_MS = 8000;
+
 export type HorarioDoCard = {
   chave: string;
   horario: string;
@@ -25,7 +28,7 @@ export type HorarioDoCard = {
 
 type GrupoAgendaCardProps = {
   lembrete: Lembrete;
-  tipos: TipoLembrete[];
+  tipos?: TipoLembrete[];
   horarios: HorarioDoCard[];
   onAbrir: () => void;
   onRemover?: () => void;
@@ -36,7 +39,7 @@ type GrupoAgendaCardProps = {
 
 export const GrupoAgendaCard = ({
   lembrete,
-  tipos,
+  tipos = [],
   horarios,
   onAbrir,
   onRemover,
@@ -54,8 +57,14 @@ export const GrupoAgendaCard = ({
     : consulta
       ? [descreverAgenda(lembrete), resumoDoLembrete(lembrete)].filter(Boolean).join(' · ')
       : resumoDoLembrete(lembrete);
-  const foraDaJanela =
-    !consulta && lembrete.template === 'remedio' && horarios.some((item) => !item.onAlternar);
+  const explicaJanela = !consulta && lembrete.template === 'remedio';
+  const [avisoJanela, setAvisoJanela] = useState(false);
+
+  useEffect(() => {
+    if (!avisoJanela) return;
+    const timer = setTimeout(() => setAvisoJanela(false), AVISO_JANELA_MS);
+    return () => clearTimeout(timer);
+  }, [avisoJanela]);
 
   return (
     <View
@@ -123,13 +132,18 @@ export const GrupoAgendaCard = ({
               estado={item.estado}
               descricao={`${rotuloFeito(lembrete)}: ${lembrete.titulo}`}
               onAlternar={item.onAlternar}
+              onBloqueado={
+                explicaJanela && !item.onAlternar && item.estado !== 'feito'
+                  ? () => setAvisoJanela(true)
+                  : undefined
+              }
             />
           ))}
         </View>
       )}
 
-      {foraDaJanela && (
-        <ThemedText type="small" themeColor="textSecondary">
+      {avisoJanela && (
+        <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion="polite">
           {`Dá para marcar de ${JANELA_REMEDIO_MINUTOS.antes} minutos antes até ${JANELA_REMEDIO_MINUTOS.depois} minutos depois do horário.`}
         </ThemedText>
       )}

@@ -12,11 +12,18 @@ type ChipOcorrenciaProps = {
   estado: EstadoHorario;
   descricao: string;
   onAlternar?: () => void;
+  onBloqueado?: () => void;
 };
 
 const ICONE = { feito: 'check', nao_marcado: 'close', pendente: 'schedule' } as const;
 
-export const ChipOcorrencia = ({ horario, estado, descricao, onAlternar }: ChipOcorrenciaProps) => {
+export const ChipOcorrencia = ({
+  horario,
+  estado,
+  descricao,
+  onAlternar,
+  onBloqueado,
+}: ChipOcorrenciaProps) => {
   const theme = useTheme();
   const feito = estado === 'feito';
   const cor = estado === 'nao_marcado' ? 'danger' : 'text';
@@ -36,6 +43,19 @@ export const ChipOcorrencia = ({ horario, estado, descricao, onAlternar }: ChipO
     },
   ];
   const situacao = feito ? 'feito' : estado === 'nao_marcado' ? 'não marcado' : 'ainda não feito';
+
+  if (!onAlternar && onBloqueado) {
+    return (
+      <Pressable
+        onPress={onBloqueado}
+        accessibilityRole="button"
+        accessibilityLabel={`${horario}, ${situacao}`}
+        accessibilityHint="Mostra quando dá para marcar este horário"
+        style={({ pressed }) => [estilo, { opacity: pressed ? 0.6 : 1 }]}>
+        {conteudo}
+      </Pressable>
+    );
+  }
 
   if (!onAlternar) {
     return (

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { SectionList, StyleSheet } from 'react-native';
 
 import { ArrastarParaRemover } from '@/components/agenda/arrastar-para-remover';
@@ -7,7 +7,6 @@ import { GrupoAgendaCard, type HorarioDoCard } from '@/components/cards/grupo-ag
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { SecaoAgenda } from '@/hooks/use-agenda';
-import { useTiposLembreteStore } from '@/stores/useTiposLembreteStore';
 import type { OcorrenciaLembrete } from '@/types/lembrete';
 import type { GrupoAgenda } from '@/utils/lembrete/agrupar-agenda';
 
@@ -33,12 +32,6 @@ export const ListaAgenda = ({
   todoFeito,
   onOcultar,
 }: ListaAgendaProps) => {
-  const tipos = useTiposLembreteStore((state) => state.tipos);
-  const mapaTipos = useMemo(() => new Map(tipos.map((tipo) => [tipo.id, tipo])), [tipos]);
-
-  const tiposDo = (grupo: GrupoAgenda) =>
-    grupo.lembrete.tipoIds.flatMap((id) => mapaTipos.get(id) ?? []);
-
   const horariosDo = (grupo: GrupoAgenda): HorarioDoCard[] =>
     grupo.ocorrencias.map((ocorrencia) => ({
       chave: ocorrencia.chave,
@@ -56,7 +49,6 @@ export const ListaAgenda = ({
     const card = (
       <GrupoAgendaCard
         lembrete={grupo.lembrete}
-        tipos={tiposDo(grupo)}
         horarios={horariosDo(grupo)}
         onAbrir={() => abrirDetalhe(grupo)}
         onRemover={removivel ? () => onOcultar(grupo.chave) : undefined}
