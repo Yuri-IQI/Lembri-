@@ -42,11 +42,10 @@ export const ProximoLembreteCard = ({
         accessibilityLabel={`Próximo lembrete: ${lembrete.titulo}, ${quando}${feito ? '. Feito' : ''}`}
         accessibilityHint="Abre os detalhes do lembrete"
         style={({ pressed }) => [styles.conteudo, { opacity: pressed ? 0.7 : 1 }]}>
-        <ThemedText type="label">Próximo lembrete</ThemedText>
+        <ThemedText type="label">{quando}</ThemedText>
         <ThemedText type="headline" numberOfLines={2}>
           {lembrete.titulo}
         </ThemedText>
-        <ThemedText type="defaultBold">{quando}</ThemedText>
       </Pressable>
       {onAlternarFeito && (
         <Botao
